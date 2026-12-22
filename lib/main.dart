@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/roster_screen.dart';
 import 'services/character_storage.dart';
+import 'theme/mah_oc_theme.dart';
+import 'widgets/twist_splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // True full-screen immersive mode
+  // True full-screen immersive sticky mode
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-  // Dark immersive system overlay
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF09090D),
+      systemNavigationBarColor: MahOcTheme.bg,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -33,19 +34,11 @@ class MahOCApp extends StatelessWidget {
     return MaterialApp(
       title: 'Mah OC',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF09090D),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0F0F16),
-          elevation: 0,
-        ),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00E5FF),
-          secondary: Color(0xFF7C4DFF),
-          surface: Color(0xFF13131C),
-        ),
+      theme: MahOcTheme.buildTheme(),
+      home: const Tw1sTSplashScreen(
+        logoAssetPath: 'assets/Tw1sT Logo.png',
+        nextScreen: RosterScreen(),
       ),
-      home: const RosterScreen(),
     );
   }
 }

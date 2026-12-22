@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../services/character_storage.dart';
+import '../theme/mah_oc_theme.dart';
 
 class CharacterEditScreen extends StatefulWidget {
   final Character character;
@@ -16,9 +17,11 @@ class CharacterEditScreen extends StatefulWidget {
   State<CharacterEditScreen> createState() => _CharacterEditScreenState();
 }
 
-class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTickerProviderStateMixin {
+class _CharacterEditScreenState extends State<CharacterEditScreen>
+    with SingleTickerProviderStateMixin {
   late Character _c;
   late TabController _tabController;
+  bool _hasChanges = false;
 
   // Controllers for 1. Profile
   late TextEditingController _nameCtrl;
@@ -69,16 +72,23 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
   late TextEditingController _inspirationsCtrl;
   late TextEditingController _notesCtrl;
   final TextEditingController _newTagCtrl = TextEditingController();
+  final TextEditingController _newColorCtrl = TextEditingController();
 
   static const List<int> _accentColors = [
-    0xFF00E5FF, // Cyan
+    0xFFFF1A2E, // Tw1sT Crimson
+    0xFF00E5FF, // Cyber Cyan
     0xFF7C4DFF, // Royal Violet
-    0xFFFF1744, // Crimson
     0xFFFFD600, // Solar Gold
     0xFF00E676, // Emerald
     0xFFFF6D00, // Sunset Orange
     0xFFF50057, // Neon Magenta
-    0xFFFFFFFF, // Ghost White
+    0xFFF4F5F9, // Ghost White
+  ];
+
+  static const List<String> _quickEmojis = [
+    '🗡️', '🦊', '👑', '🔥', '⚡', '🧙',
+    '🦾', '🌌', '🎭', '🐺', '🌸', '💀',
+    '🛡️', '🏹', '🪽', '🐉', '🌙', '💎',
   ];
 
   @override
@@ -87,7 +97,6 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     _c = Character.fromJson(widget.character.toJson());
     _tabController = TabController(length: 10, vsync: this);
 
-    // Profile
     _nameCtrl = TextEditingController(text: _c.name);
     _aliasCtrl = TextEditingController(text: _c.alias);
     _ageCtrl = TextEditingController(text: _c.age);
@@ -99,7 +108,6 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     _alignmentCtrl = TextEditingController(text: _c.alignment);
     _voiceCtrl = TextEditingController(text: _c.voiceTheme);
 
-    // Appearance
     _avatarCtrl = TextEditingController(text: _c.avatarEmoji);
     _heightCtrl = TextEditingController(text: _c.height);
     _weightCtrl = TextEditingController(text: _c.weight);
@@ -109,7 +117,6 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     _featuresCtrl = TextEditingController(text: _c.distinguishingFeatures);
     _clothingCtrl = TextEditingController(text: _c.clothingStyle);
 
-    // Personality
     _strengthsCtrl = TextEditingController(text: _c.strengths);
     _weaknessesCtrl = TextEditingController(text: _c.weaknesses);
     _likesCtrl = TextEditingController(text: _c.likes);
@@ -117,19 +124,16 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     _fearsCtrl = TextEditingController(text: _c.fears);
     _philosophyCtrl = TextEditingController(text: _c.philosophy);
 
-    // Story
     _backstoryCtrl = TextEditingController(text: _c.backstory);
     _currentStatusCtrl = TextEditingController(text: _c.currentStatus);
     _milestonesCtrl = TextEditingController(text: _c.keyMilestones);
     _goalsCtrl = TextEditingController(text: _c.goalsMotivation);
 
-    // Trivia
     _hobbiesCtrl = TextEditingController(text: _c.hobbies);
     _foodCtrl = TextEditingController(text: _c.favoriteFood);
     _secretsCtrl = TextEditingController(text: _c.secrets);
     _miscCtrl = TextEditingController(text: _c.miscellaneous);
 
-    // Metadata
     _universeCtrl = TextEditingController(text: _c.universeWorld);
     _inspirationsCtrl = TextEditingController(text: _c.inspirations);
     _notesCtrl = TextEditingController(text: _c.creatorNotes);
@@ -138,54 +142,50 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
   @override
   void dispose() {
     _tabController.dispose();
-    _nameCtrl.dispose();
-    _aliasCtrl.dispose();
-    _ageCtrl.dispose();
-    _genderCtrl.dispose();
-    _bdayCtrl.dispose();
-    _speciesCtrl.dispose();
-    _factionCtrl.dispose();
-    _occupationCtrl.dispose();
-    _alignmentCtrl.dispose();
-    _voiceCtrl.dispose();
-    _avatarCtrl.dispose();
-    _heightCtrl.dispose();
-    _weightCtrl.dispose();
-    _hairCtrl.dispose();
-    _eyesCtrl.dispose();
-    _skinToneCtrl.dispose();
-    _featuresCtrl.dispose();
-    _clothingCtrl.dispose();
-    _strengthsCtrl.dispose();
-    _weaknessesCtrl.dispose();
-    _likesCtrl.dispose();
-    _dislikesCtrl.dispose();
-    _fearsCtrl.dispose();
-    _philosophyCtrl.dispose();
-    _newTraitCtrl.dispose();
-    _backstoryCtrl.dispose();
-    _currentStatusCtrl.dispose();
-    _milestonesCtrl.dispose();
-    _goalsCtrl.dispose();
-    _hobbiesCtrl.dispose();
-    _foodCtrl.dispose();
-    _secretsCtrl.dispose();
-    _miscCtrl.dispose();
-    _newQuirkCtrl.dispose();
-    _universeCtrl.dispose();
-    _inspirationsCtrl.dispose();
-    _notesCtrl.dispose();
-    _newTagCtrl.dispose();
+    for (final c in [
+      _nameCtrl, _aliasCtrl, _ageCtrl, _genderCtrl, _bdayCtrl, _speciesCtrl,
+      _factionCtrl, _occupationCtrl, _alignmentCtrl, _voiceCtrl, _avatarCtrl,
+      _heightCtrl, _weightCtrl, _hairCtrl, _eyesCtrl, _skinToneCtrl,
+      _featuresCtrl, _clothingCtrl, _strengthsCtrl, _weaknessesCtrl,
+      _likesCtrl, _dislikesCtrl, _fearsCtrl, _philosophyCtrl, _newTraitCtrl,
+      _backstoryCtrl, _currentStatusCtrl, _milestonesCtrl, _goalsCtrl,
+      _hobbiesCtrl, _foodCtrl, _secretsCtrl, _miscCtrl, _newQuirkCtrl,
+      _universeCtrl, _inspirationsCtrl, _notesCtrl, _newTagCtrl, _newColorCtrl,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  void _save() async {
+  Future<bool> _confirmDiscard() async {
+    if (!_hasChanges) return true;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Discard Unsaved Changes?'),
+        content: const Text('You have unsaved edits on this character sheet.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep Editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: MahOcTheme.crimson),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
+  }
+
+  Future<void> _save() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter at least a character Name in Profile!'),
-          backgroundColor: Color(0xFFFF1744),
         ),
       );
       _tabController.animateTo(0);
@@ -234,6 +234,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     _c.creatorNotes = _notesCtrl.text.trim();
 
     await CharacterStorage.saveCharacter(_c);
+    _hasChanges = false;
     if (mounted) Navigator.pop(context, true);
   }
 
@@ -241,58 +242,65 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
   Widget build(BuildContext context) {
     final accent = Color(_c.colorAccent);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF09090D),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0F0F16),
-        elevation: 0,
-        title: Text(
-          widget.isNew ? 'New Character' : 'Edit ${_c.name}',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: accent),
-            onPressed: _save,
-            icon: const Icon(Icons.check, size: 20),
-            label: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.bold)),
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        if (await _confirmDiscard()) {
+          navigator.pop(false);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.isNew ? 'New Character' : 'Edit ${_c.name}',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
-        ],
-        bottom: TabBar(
+          actions: [
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: accent),
+              onPressed: _save,
+              icon: const Icon(Icons.check, size: 19),
+              label: const Text('SAVE', style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            indicatorColor: accent,
+            labelColor: accent,
+            unselectedLabelColor: Colors.white54,
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            tabs: const [
+              Tab(text: '1. Profile'),
+              Tab(text: '2. Appearance'),
+              Tab(text: '3. Personality'),
+              Tab(text: '4. Equipment'),
+              Tab(text: '5. Skills'),
+              Tab(text: '6. Abilities'),
+              Tab(text: '7. Relationships'),
+              Tab(text: '8. Story'),
+              Tab(text: '9. Trivia'),
+              Tab(text: '10. Metadata'),
+            ],
+          ),
+        ),
+        body: TabBarView(
           controller: _tabController,
-          isScrollable: true,
-          indicatorColor: accent,
-          labelColor: accent,
-          unselectedLabelColor: Colors.white54,
-          labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-          tabs: const [
-            Tab(text: '1. Profile'),
-            Tab(text: '2. Appearance'),
-            Tab(text: '3. Personality'),
-            Tab(text: '4. Equipment'),
-            Tab(text: '5. Skills'),
-            Tab(text: '6. Abilities'),
-            Tab(text: '7. Relationships'),
-            Tab(text: '8. Story'),
-            Tab(text: '9. Trivia'),
-            Tab(text: '10. Metadata'),
+          children: [
+            _buildProfileTab(accent),
+            _buildAppearanceTab(accent),
+            _buildPersonalityTab(accent),
+            _buildEquipmentTab(accent),
+            _buildSkillsTab(accent),
+            _buildAbilitiesTab(accent),
+            _buildRelationshipsTab(accent),
+            _buildStoryTab(),
+            _buildTriviaTab(accent),
+            _buildMetadataTab(accent),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildProfileTab(accent),
-          _buildAppearanceTab(),
-          _buildPersonalityTab(accent),
-          _buildEquipmentTab(accent),
-          _buildSkillsTab(accent),
-          _buildAbilitiesTab(accent),
-          _buildRelationshipsTab(accent),
-          _buildStoryTab(),
-          _buildTriviaTab(accent),
-          _buildMetadataTab(accent),
-        ],
       ),
     );
   }
@@ -302,20 +310,22 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Accent Color Swatches
-        const Text('Character Theme Accent:', style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const Text('Character Theme Accent', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
         const SizedBox(height: 8),
         SizedBox(
           height: 38,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _accentColors.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (ctx, i) {
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (_, i) {
               final col = Color(_accentColors[i]);
               final isSel = _c.colorAccent == _accentColors[i];
               return GestureDetector(
-                onTap: () => setState(() => _c.colorAccent = _accentColors[i]),
+                onTap: () => setState(() {
+                  _c.colorAccent = _accentColors[i];
+                  _hasChanges = true;
+                }),
                 child: Container(
                   width: 38,
                   height: 38,
@@ -327,14 +337,13 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
                       width: 3,
                     ),
                   ),
-                  child: isSel ? const Icon(Icons.check, size: 20, color: Colors.black) : null,
+                  child: isSel ? const Icon(Icons.check, size: 19, color: Colors.black) : null,
                 ),
               );
             },
           ),
         ),
-        const SizedBox(height: 20),
-
+        const SizedBox(height: 18),
         _buildTextField(_nameCtrl, 'Full Character Name *', hint: 'e.g. Kaelen Vance'),
         _buildTextField(_aliasCtrl, 'Title / Alias', hint: 'e.g. The Eclipse Blade'),
         _buildTextField(_ageCtrl, 'Age', hint: 'e.g. 24, Immortal, Unknown'),
@@ -350,17 +359,45 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
   }
 
   // --- 2. Appearance Tab ---
-  Widget _buildAppearanceTab() {
+  Widget _buildAppearanceTab(Color accent) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildTextField(_avatarCtrl, 'Avatar Emoji / Icon', hint: 'e.g. 🗡️, 🦊, 🧙‍♂️, 👑, 🦾'),
+        const Text('Quick Avatar Picker', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _quickEmojis.map((em) {
+            final sel = _avatarCtrl.text.trim() == em;
+            return InkWell(
+              onTap: () => setState(() {
+                _avatarCtrl.text = em;
+                _hasChanges = true;
+              }),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: sel ? accent.withValues(alpha: 0.2) : MahOcTheme.surfaceAlt,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: sel ? accent : MahOcTheme.border),
+                ),
+                child: Text(em, style: const TextStyle(fontSize: 20)),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 14),
+        _buildTextField(_avatarCtrl, 'Custom Avatar Emoji / Icon', hint: 'e.g. 🗡️, 🦊, 🧙‍♂️, 👑'),
         _buildTextField(_heightCtrl, 'Height', hint: 'e.g. 5\'11" (180 cm)'),
         _buildTextField(_weightCtrl, 'Weight / Build', hint: 'e.g. 72 kg, Athletic, Slender'),
         _buildTextField(_hairCtrl, 'Hair Style & Color', hint: 'e.g. Ashen silver, messy swept back'),
         _buildTextField(_eyesCtrl, 'Eye Color & Shape', hint: 'e.g. Luminescent violet, piercing'),
         _buildTextField(_skinToneCtrl, 'Skin Tone / Complexion', hint: 'e.g. Pale ivory, sun-kissed, bronze'),
-        _buildTextField(_featuresCtrl, 'Distinguishing Features', hint: 'e.g. Runic scar on forearm, pointed ears', maxLines: 2),
+        _buildTextField(_featuresCtrl, 'Distinguishing Features', hint: 'e.g. Runic scar on forearm', maxLines: 2),
         _buildTextField(_clothingCtrl, 'Typical Clothing / Style', hint: 'e.g. Dark leather duster, tactical armor', maxLines: 3),
       ],
     );
@@ -371,8 +408,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Traits Tag List
-        const Text('Personality Trait Tags:', style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const Text('Personality Trait Tags', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -380,10 +416,13 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
           children: _c.traits
               .map((t) => Chip(
                     label: Text(t, style: const TextStyle(fontSize: 12)),
-                    backgroundColor: accent.withOpacity(0.15),
+                    backgroundColor: accent.withValues(alpha: 0.16),
                     labelStyle: TextStyle(color: accent, fontWeight: FontWeight.bold),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => setState(() => _c.traits.remove(t)),
+                    deleteIcon: const Icon(Icons.close, size: 15),
+                    onDeleted: () => setState(() {
+                      _c.traits.remove(t);
+                      _hasChanges = true;
+                    }),
                   ))
               .toList(),
         ),
@@ -391,7 +430,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           children: [
             Expanded(
-              child: _buildTextField(_newTraitCtrl, 'Add Trait', hint: 'e.g. Tsundere, Cynical, Loyal'),
+              child: _buildTextField(_newTraitCtrl, 'Add Trait', hint: 'e.g. Stoic, Loyal, Witty'),
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -402,20 +441,20 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
                   setState(() {
                     _c.traits.add(text);
                     _newTraitCtrl.clear();
+                    _hasChanges = true;
                   });
                 }
               },
             ),
           ],
         ),
-        const SizedBox(height: 16),
-
-        _buildTextField(_strengthsCtrl, 'Strengths', hint: 'e.g. High situational awareness, loyal', maxLines: 2),
+        const SizedBox(height: 12),
+        _buildTextField(_strengthsCtrl, 'Strengths', hint: 'e.g. High situational awareness', maxLines: 2),
         _buildTextField(_weaknessesCtrl, 'Flaws & Weaknesses', hint: 'e.g. Overprotective, bad temper', maxLines: 2),
-        _buildTextField(_likesCtrl, 'Likes', hint: 'e.g. Rainy days, quiet libraries, bitter tea'),
+        _buildTextField(_likesCtrl, 'Likes', hint: 'e.g. Rainy days, bitter tea'),
         _buildTextField(_dislikesCtrl, 'Dislikes', hint: 'e.g. Arrogant nobles, loud noises'),
-        _buildTextField(_fearsCtrl, 'Fears & Phobias', hint: 'e.g. Claustrophobia, losing loved ones'),
-        _buildTextField(_philosophyCtrl, 'Personal Philosophy / Quote', hint: 'e.g. "A blade has no master but the choice to strike."', maxLines: 2),
+        _buildTextField(_fearsCtrl, 'Fears & Phobias', hint: 'e.g. Losing loved ones'),
+        _buildTextField(_philosophyCtrl, 'Personal Philosophy / Quote', hint: 'e.g. "A blade has no master..."', maxLines: 2),
       ],
     );
   }
@@ -428,55 +467,50 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Weapons, Armor & Items', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Weapons, Armor & Items', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
             TextButton.icon(
               icon: Icon(Icons.add, size: 18, color: accent),
               label: Text('ADD GEAR', style: TextStyle(color: accent, fontWeight: FontWeight.bold)),
-              onPressed: () => _showAddEquipmentDialog(accent),
+              onPressed: () => _showEquipmentDialog(accent),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (_c.equipment.isEmpty)
-          const Text('No equipment added yet. Tap "ADD GEAR" to list weapons and items.', style: TextStyle(color: Colors.white38, fontSize: 13))
+          const Text('No equipment added yet. Tap "ADD GEAR" to list weapons and items.', style: TextStyle(color: MahOcTheme.textMuted, fontSize: 13))
         else
           ..._c.equipment.map((eq) => Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF13131C),
+                  color: MahOcTheme.card,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: MahOcTheme.border),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(eq.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: accent.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
-                                child: Text(eq.type, style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)),
-                              ),
-                            ],
-                          ),
-                          if (eq.description.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(eq.description, style: const TextStyle(color: Colors.white60, fontSize: 12)),
-                          ],
-                        ],
+                child: ListTile(
+                  onTap: () => _showEquipmentDialog(accent, existing: eq),
+                  title: Row(
+                    children: [
+                      Expanded(child: Text(eq.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+                        child: Text(eq.type, style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 20),
-                      onPressed: () => setState(() => _c.equipment.remove(eq)),
-                    ),
-                  ],
+                    ],
+                  ),
+                  subtitle: eq.description.isNotEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(eq.description, style: const TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
+                        )
+                      : null,
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 19),
+                    onPressed: () => setState(() {
+                      _c.equipment.remove(eq);
+                      _hasChanges = true;
+                    }),
+                  ),
                 ),
               )),
       ],
@@ -491,55 +525,64 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Proficiencies & Levels (1-5★)', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Proficiencies (1–5★)', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
             TextButton.icon(
               icon: Icon(Icons.add, size: 18, color: accent),
               label: Text('ADD SKILL', style: TextStyle(color: accent, fontWeight: FontWeight.bold)),
-              onPressed: () => _showAddSkillDialog(accent),
+              onPressed: () => _showSkillDialog(accent),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (_c.skills.isEmpty)
-          const Text('No skills added yet. Tap "ADD SKILL" to rate abilities like Swordsmanship, Cooking, etc.', style: TextStyle(color: Colors.white38, fontSize: 13))
+          const Text('No skills added yet. Tap "ADD SKILL" to rate abilities.', style: TextStyle(color: MahOcTheme.textMuted, fontSize: 13))
         else
           ..._c.skills.map((sk) => Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF13131C),
+                  color: MahOcTheme.card,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: MahOcTheme.border),
                 ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(sk.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-                          if (sk.note.isNotEmpty)
-                            Text(sk.note, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                        ],
+                      child: InkWell(
+                        onTap: () => _showSkillDialog(accent, existing: sk),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(sk.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                            if (sk.note.isNotEmpty)
+                              Text(sk.note, style: const TextStyle(color: MahOcTheme.textMuted, fontSize: 11)),
+                          ],
+                        ),
                       ),
                     ),
                     Row(
                       children: List.generate(
                         5,
                         (i) => GestureDetector(
-                          onTap: () => setState(() => sk.rating = i + 1),
+                          onTap: () => setState(() {
+                            sk.rating = i + 1;
+                            _hasChanges = true;
+                          }),
                           child: Icon(
-                            i < sk.rating ? Icons.star : Icons.star_border,
+                            i < sk.rating ? Icons.star_rounded : Icons.star_border_rounded,
                             color: accent,
                             size: 20,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     IconButton(
                       icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
-                      onPressed: () => setState(() => _c.skills.remove(sk)),
+                      onPressed: () => setState(() {
+                        _c.skills.remove(sk);
+                        _hasChanges = true;
+                      }),
                     ),
                   ],
                 ),
@@ -556,54 +599,57 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Superpowers & Magic', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Superpowers & Magic', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
             TextButton.icon(
               icon: Icon(Icons.add, size: 18, color: accent),
               label: Text('ADD POWER', style: TextStyle(color: accent, fontWeight: FontWeight.bold)),
-              onPressed: () => _showAddAbilityDialog(accent),
+              onPressed: () => _showAbilityDialog(accent),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (_c.abilities.isEmpty)
-          const Text('No abilities listed. Tap "ADD POWER" to add spells, passive buffs, or ultimate attacks.', style: TextStyle(color: Colors.white38, fontSize: 13))
+          const Text('No abilities listed. Tap "ADD POWER" to add spells or skills.', style: TextStyle(color: MahOcTheme.textMuted, fontSize: 13))
         else
           ..._c.abilities.map((ab) => Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF13131C),
+                  color: MahOcTheme.card,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: accent.withOpacity(0.2)),
+                  border: Border.all(color: accent.withValues(alpha: 0.25)),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(ab.name, style: TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 14)),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: accent.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
-                          child: Text(ab.type, style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
-                          onPressed: () => setState(() => _c.abilities.remove(ab)),
-                        ),
+                child: ListTile(
+                  onTap: () => _showAbilityDialog(accent, existing: ab),
+                  title: Row(
+                    children: [
+                      Expanded(child: Text(ab.name, style: TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 14))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+                        child: Text(ab.type, style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (ab.description.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(ab.description, style: const TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
                       ],
-                    ),
-                    if (ab.description.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(ab.description, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      if (ab.limitation.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('Limitation: ${ab.limitation}', style: const TextStyle(color: MahOcTheme.textMuted, fontSize: 11, fontStyle: FontStyle.italic)),
+                      ],
                     ],
-                    if (ab.limitation.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text('Cost / Limitation: ${ab.limitation}', style: const TextStyle(color: Colors.white38, fontSize: 11, fontStyle: FontStyle.italic)),
-                    ],
-                  ],
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
+                    onPressed: () => setState(() {
+                      _c.abilities.remove(ab);
+                      _hasChanges = true;
+                    }),
+                  ),
                 ),
               )),
       ],
@@ -618,51 +664,48 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Character Connections', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Character Connections', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
             TextButton.icon(
               icon: Icon(Icons.add, size: 18, color: accent),
               label: Text('ADD RELATION', style: TextStyle(color: accent, fontWeight: FontWeight.bold)),
-              onPressed: () => _showAddRelationshipDialog(accent),
+              onPressed: () => _showRelationshipDialog(accent),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (_c.relationships.isEmpty)
-          const Text('No relationships added yet. Connect your OC to allies, rivals, family, or enemies.', style: TextStyle(color: Colors.white38, fontSize: 13))
+          const Text('No relationships added yet. Connect your OC to allies, rivals, or family.', style: TextStyle(color: MahOcTheme.textMuted, fontSize: 13))
         else
           ..._c.relationships.map((rel) => Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF13131C),
+                  color: MahOcTheme.card,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: MahOcTheme.border),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(rel.characterName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                              const SizedBox(width: 8),
-                              Text('•  ${rel.relationType}', style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                          if (rel.notes.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(rel.notes, style: const TextStyle(color: Colors.white60, fontSize: 12)),
-                          ],
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
-                      onPressed: () => setState(() => _c.relationships.remove(rel)),
-                    ),
-                  ],
+                child: ListTile(
+                  onTap: () => _showRelationshipDialog(accent, existing: rel),
+                  title: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(rel.characterName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      Text('• ${rel.relationType}', style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                  subtitle: rel.notes.isNotEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(rel.notes, style: const TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
+                        )
+                      : null,
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: Colors.white38, size: 18),
+                    onPressed: () => setState(() {
+                      _c.relationships.remove(rel);
+                      _hasChanges = true;
+                    }),
+                  ),
                 ),
               )),
       ],
@@ -674,10 +717,10 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildTextField(_backstoryCtrl, 'Backstory & Origins', hint: 'Where they came from, defining tragedy or childhood...', maxLines: 5),
-        _buildTextField(_currentStatusCtrl, 'Current Situation & Location', hint: 'What are they doing right now in your story/campaign?', maxLines: 3),
-        _buildTextField(_milestonesCtrl, 'Key Life Milestones', hint: 'Major life events, turning points, or achievements...', maxLines: 3),
-        _buildTextField(_goalsCtrl, 'Goals & Motivations', hint: 'What do they want more than anything?', maxLines: 3),
+        _buildTextField(_backstoryCtrl, 'Backstory & Origins', hint: 'Where they came from, defining events...', maxLines: 5),
+        _buildTextField(_currentStatusCtrl, 'Current Situation & Location', hint: 'What are they doing right now?', maxLines: 3),
+        _buildTextField(_milestonesCtrl, 'Key Life Milestones', hint: 'Turning points or achievements...', maxLines: 3),
+        _buildTextField(_goalsCtrl, 'Goals & Motivations', hint: 'What drives them forward?', maxLines: 3),
       ],
     );
   }
@@ -687,7 +730,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('Quirks & Habits:', style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const Text('Quirks & Habits', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -696,9 +739,11 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
               .map((q) => Chip(
                     label: Text(q, style: const TextStyle(fontSize: 12)),
                     backgroundColor: Colors.white12,
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => setState(() => _c.quirks.remove(q)),
+                    deleteIcon: const Icon(Icons.close, size: 15),
+                    onDeleted: () => setState(() {
+                      _c.quirks.remove(q);
+                      _hasChanges = true;
+                    }),
                   ))
               .toList(),
         ),
@@ -706,7 +751,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           children: [
             Expanded(
-              child: _buildTextField(_newQuirkCtrl, 'Add Quirk', hint: 'e.g. Always twirls pens, taps feet'),
+              child: _buildTextField(_newQuirkCtrl, 'Add Quirk', hint: 'e.g. Always twirls coins'),
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -717,15 +762,16 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
                   setState(() {
                     _c.quirks.add(text);
                     _newQuirkCtrl.clear();
+                    _hasChanges = true;
                   });
                 }
               },
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        _buildTextField(_hobbiesCtrl, 'Hobbies', hint: 'e.g. Playing the lute, gardening, lockpicking'),
-        _buildTextField(_foodCtrl, 'Favorite Food & Drinks', hint: 'e.g. Spicy ramen, Earl Grey tea'),
+        const SizedBox(height: 12),
+        _buildTextField(_hobbiesCtrl, 'Hobbies', hint: 'e.g. Carving figurines, stargazing'),
+        _buildTextField(_foodCtrl, 'Favorite Food & Drinks', hint: 'e.g. Spicy ramen, black tea'),
         _buildTextField(_secretsCtrl, 'Secrets & Hidden Lore', hint: 'Things only the creator knows...', maxLines: 3),
         _buildTextField(_miscCtrl, 'Miscellaneous Trivia', hint: 'Any fun random facts...', maxLines: 3),
       ],
@@ -737,12 +783,58 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildTextField(_universeCtrl, 'Universe / World / Lore Setting', hint: 'e.g. Aethelgard, Cyberpunk Tokyo, D&D Faerun'),
+        _buildTextField(_universeCtrl, 'Universe / World / Lore Setting', hint: 'e.g. Aethelgard, Cyberpunk Tokyo'),
         _buildTextField(_inspirationsCtrl, 'Inspirations', hint: 'e.g. Dante from DMC, Spike Spiegel'),
         _buildTextField(_notesCtrl, 'Creator Notes', hint: 'Design intent, voice ideas, revision notes...', maxLines: 4),
 
+        const SizedBox(height: 10),
+        const Text('Color Palette Swatches (Hex)', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _c.colorPalette.map((hex) {
+            final clean = hex.replaceFirst('#', '');
+            final parsed = clean.length == 6 ? int.tryParse('FF$clean', radix: 16) : null;
+            return Chip(
+              avatar: CircleAvatar(backgroundColor: parsed != null ? Color(parsed) : Colors.grey),
+              label: Text(hex.toUpperCase(), style: const TextStyle(fontFamily: 'monospace', fontSize: 11)),
+              backgroundColor: MahOcTheme.surfaceAlt,
+              deleteIcon: const Icon(Icons.close, size: 15),
+              onDeleted: () => setState(() {
+                _c.colorPalette.remove(hex);
+                _hasChanges = true;
+              }),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _buildTextField(_newColorCtrl, 'Add Hex Color', hint: 'e.g. #FF1A2E'),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: Icon(Icons.add_circle, color: accent, size: 30),
+              onPressed: () {
+                var text = _newColorCtrl.text.trim().toUpperCase();
+                if (text.isEmpty) return;
+                if (!text.startsWith('#')) text = '#$text';
+                if (!_c.colorPalette.contains(text)) {
+                  setState(() {
+                    _c.colorPalette.add(text);
+                    _newColorCtrl.clear();
+                    _hasChanges = true;
+                  });
+                }
+              },
+            ),
+          ],
+        ),
+
         const SizedBox(height: 12),
-        const Text('Search Tags:', style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const Text('Search Tags', style: TextStyle(color: MahOcTheme.textSecondary, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -751,9 +843,11 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
               .map((t) => Chip(
                     label: Text('#$t', style: const TextStyle(fontSize: 12)),
                     backgroundColor: Colors.white12,
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => setState(() => _c.tags.remove(t)),
+                    deleteIcon: const Icon(Icons.close, size: 15),
+                    onDeleted: () => setState(() {
+                      _c.tags.remove(t);
+                      _hasChanges = true;
+                    }),
                   ))
               .toList(),
         ),
@@ -761,7 +855,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
         Row(
           children: [
             Expanded(
-              child: _buildTextField(_newTagCtrl, 'Add Tag', hint: 'e.g. SciFi, Villain, Mage, Royal'),
+              child: _buildTextField(_newTagCtrl, 'Add Tag', hint: 'e.g. SciFi, Villain, Mage'),
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -772,6 +866,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
                   setState(() {
                     _c.tags.add(text);
                     _newTagCtrl.clear();
+                    _hasChanges = true;
                   });
                 }
               },
@@ -782,203 +877,245 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> with SingleTi
     );
   }
 
-  // Helper text field
   Widget _buildTextField(TextEditingController ctrl, String label, {String? hint, int maxLines = 1}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
         controller: ctrl,
         maxLines: maxLines,
+        onChanged: (_) => _hasChanges = true,
         style: const TextStyle(color: Colors.white, fontSize: 14),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+          labelStyle: const TextStyle(color: MahOcTheme.textSecondary, fontSize: 13),
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
           filled: true,
-          fillColor: const Color(0xFF13131C),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: Color(_c.colorAccent), width: 1.5),
+          fillColor: MahOcTheme.surfaceAlt,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: MahOcTheme.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: MahOcTheme.border),
           ),
         ),
       ),
     );
   }
 
-  // Dialogs for dynamic list items
-  void _showAddEquipmentDialog(Color accent) {
-    final nameC = TextEditingController();
-    final typeC = TextEditingController(text: 'Weapon');
-    final descC = TextEditingController();
+  Future<void> _showEquipmentDialog(Color accent, {EquipmentItem? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final typeCtrl = TextEditingController(text: existing?.type ?? 'Weapon');
+    final descCtrl = TextEditingController(text: existing?.description ?? '');
 
-    showDialog(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14141E),
-        title: const Text('Add Equipment', style: TextStyle(color: Colors.white)),
+        title: Text(existing == null ? 'Add Equipment' : 'Edit Equipment'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildTextField(nameC, 'Item Name', hint: 'e.g. Nightfang Dagger'),
-            _buildTextField(typeC, 'Type', hint: 'Weapon, Armor, Trinket'),
-            _buildTextField(descC, 'Description', hint: 'Stats, forging lore...', maxLines: 2),
+            _buildTextField(nameCtrl, 'Item Name *', hint: 'e.g. Nightfang Daggers'),
+            _buildTextField(typeCtrl, 'Type', hint: 'Weapon, Armor, Artifact'),
+            _buildTextField(descCtrl, 'Description', maxLines: 2),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
-            onPressed: () {
-              if (nameC.text.trim().isNotEmpty) {
-                setState(() {
-                  _c.equipment.add(EquipmentItem(name: nameC.text.trim(), type: typeC.text.trim(), description: descC.text.trim()));
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            child: const Text('Add'),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
+            child: const Text('Save'),
           ),
         ],
       ),
     );
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      setState(() {
+        if (existing != null) {
+          existing.name = nameCtrl.text.trim();
+          existing.type = typeCtrl.text.trim().isEmpty ? 'Gear' : typeCtrl.text.trim();
+          existing.description = descCtrl.text.trim();
+        } else {
+          _c.equipment.add(EquipmentItem(
+            name: nameCtrl.text.trim(),
+            type: typeCtrl.text.trim().isEmpty ? 'Gear' : typeCtrl.text.trim(),
+            description: descCtrl.text.trim(),
+          ));
+        }
+        _hasChanges = true;
+      });
+    }
+    nameCtrl.dispose();
+    typeCtrl.dispose();
+    descCtrl.dispose();
   }
 
-  void _showAddSkillDialog(Color accent) {
-    final nameC = TextEditingController();
-    final noteC = TextEditingController();
-    int rating = 3;
+  Future<void> _showSkillDialog(Color accent, {SkillItem? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final noteCtrl = TextEditingController(text: existing?.note ?? '');
+    int rating = existing?.rating ?? 3;
 
-    showDialog(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF14141E),
-          title: const Text('Add Skill', style: TextStyle(color: Colors.white)),
+        builder: (ctx, setModal) => AlertDialog(
+          title: Text(existing == null ? 'Add Skill' : 'Edit Skill'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTextField(nameC, 'Skill Name', hint: 'e.g. Swordsmanship, Stealth, Cooking'),
-              _buildTextField(noteC, 'Proficiency Note', hint: 'e.g. Master tier, Self-taught'),
-              const SizedBox(height: 8),
+              _buildTextField(nameCtrl, 'Skill Name *', hint: 'e.g. Stealth Infiltration'),
+              _buildTextField(noteCtrl, 'Note', hint: 'e.g. Master tier'),
+              const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   5,
-                  (i) => GestureDetector(
-                    onTap: () => setDialogState(() => rating = i + 1),
-                    child: Icon(i < rating ? Icons.star : Icons.star_border, color: accent, size: 28),
+                  (i) => IconButton(
+                    icon: Icon(
+                      i < rating ? Icons.star_rounded : Icons.star_border_rounded,
+                      color: accent,
+                    ),
+                    onPressed: () => setModal(() => rating = i + 1),
                   ),
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
-              onPressed: () {
-                if (nameC.text.trim().isNotEmpty) {
-                  setState(() {
-                    _c.skills.add(SkillItem(name: nameC.text.trim(), rating: rating, note: noteC.text.trim()));
-                  });
-                  Navigator.pop(ctx);
-                }
-              },
-              child: const Text('Add'),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
+              child: const Text('Save'),
             ),
           ],
         ),
       ),
     );
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      setState(() {
+        if (existing != null) {
+          existing.name = nameCtrl.text.trim();
+          existing.note = noteCtrl.text.trim();
+          existing.rating = rating;
+        } else {
+          _c.skills.add(SkillItem(
+            name: nameCtrl.text.trim(),
+            note: noteCtrl.text.trim(),
+            rating: rating,
+          ));
+        }
+        _hasChanges = true;
+      });
+    }
+    nameCtrl.dispose();
+    noteCtrl.dispose();
   }
 
-  void _showAddAbilityDialog(Color accent) {
-    final nameC = TextEditingController();
-    final typeC = TextEditingController(text: 'Magic');
-    final descC = TextEditingController();
-    final limC = TextEditingController();
+  Future<void> _showAbilityDialog(Color accent, {AbilityItem? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final typeCtrl = TextEditingController(text: existing?.type ?? 'Power');
+    final descCtrl = TextEditingController(text: existing?.description ?? '');
+    final limCtrl = TextEditingController(text: existing?.limitation ?? '');
 
-    showDialog(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14141E),
-        title: const Text('Add Ability / Power', style: TextStyle(color: Colors.white)),
+        title: Text(existing == null ? 'Add Ability / Power' : 'Edit Ability / Power'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTextField(nameC, 'Ability Name', hint: 'e.g. Umbral Step'),
-              _buildTextField(typeC, 'Category / Type', hint: 'Magic, Superpower, Passive, Ultimate'),
-              _buildTextField(descC, 'Description', hint: 'How it works, range, effects...', maxLines: 2),
-              _buildTextField(limC, 'Cost / Limitation', hint: 'Cooldown, stamina cost, drawback...', maxLines: 2),
+              _buildTextField(nameCtrl, 'Ability Name *', hint: 'e.g. Umbral Step'),
+              _buildTextField(typeCtrl, 'Type', hint: 'Magic, Passive, Ultimate'),
+              _buildTextField(descCtrl, 'Description', maxLines: 2),
+              _buildTextField(limCtrl, 'Cost / Limitation', hint: 'e.g. Mana drain, cooldown'),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
-            onPressed: () {
-              if (nameC.text.trim().isNotEmpty) {
-                setState(() {
-                  _c.abilities.add(AbilityItem(
-                    name: nameC.text.trim(),
-                    type: typeC.text.trim(),
-                    description: descC.text.trim(),
-                    limitation: limC.text.trim(),
-                  ));
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            child: const Text('Add'),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
+            child: const Text('Save'),
           ),
         ],
       ),
     );
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      setState(() {
+        if (existing != null) {
+          existing.name = nameCtrl.text.trim();
+          existing.type = typeCtrl.text.trim().isEmpty ? 'Power' : typeCtrl.text.trim();
+          existing.description = descCtrl.text.trim();
+          existing.limitation = limCtrl.text.trim();
+        } else {
+          _c.abilities.add(AbilityItem(
+            name: nameCtrl.text.trim(),
+            type: typeCtrl.text.trim().isEmpty ? 'Power' : typeCtrl.text.trim(),
+            description: descCtrl.text.trim(),
+            limitation: limCtrl.text.trim(),
+          ));
+        }
+        _hasChanges = true;
+      });
+    }
+    nameCtrl.dispose();
+    typeCtrl.dispose();
+    descCtrl.dispose();
+    limCtrl.dispose();
   }
 
-  void _showAddRelationshipDialog(Color accent) {
-    final nameC = TextEditingController();
-    final typeC = TextEditingController(text: 'Ally');
-    final notesC = TextEditingController();
+  Future<void> _showRelationshipDialog(Color accent, {RelationshipItem? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.characterName ?? '');
+    final typeCtrl = TextEditingController(text: existing?.relationType ?? 'Ally');
+    final noteCtrl = TextEditingController(text: existing?.notes ?? '');
 
-    showDialog(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14141E),
-        title: const Text('Add Relationship', style: TextStyle(color: Colors.white)),
+        title: Text(existing == null ? 'Add Relationship' : 'Edit Relationship'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildTextField(nameC, 'Character Name', hint: 'e.g. Captain Robert Reed'),
-            _buildTextField(typeC, 'Relationship Role', hint: 'Ally, Rival, Family, Love Interest, Enemy'),
-            _buildTextField(notesC, 'Notes & History', hint: 'How they met, dynamic...', maxLines: 2),
+            _buildTextField(nameCtrl, 'Character Name *', hint: 'e.g. Valerie Crow'),
+            _buildTextField(typeCtrl, 'Relation Type', hint: 'Ally, Rival, Mentor, Enemy'),
+            _buildTextField(noteCtrl, 'Notes', maxLines: 2),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
-            onPressed: () {
-              if (nameC.text.trim().isNotEmpty) {
-                setState(() {
-                  _c.relationships.add(RelationshipItem(
-                    characterName: nameC.text.trim(),
-                    relationType: typeC.text.trim(),
-                    notes: notesC.text.trim(),
-                  ));
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            child: const Text('Add'),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.black),
+            child: const Text('Save'),
           ),
         ],
       ),
     );
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      setState(() {
+        if (existing != null) {
+          existing.characterName = nameCtrl.text.trim();
+          existing.relationType = typeCtrl.text.trim().isEmpty ? 'Ally' : typeCtrl.text.trim();
+          existing.notes = noteCtrl.text.trim();
+        } else {
+          _c.relationships.add(RelationshipItem(
+            characterName: nameCtrl.text.trim(),
+            relationType: typeCtrl.text.trim().isEmpty ? 'Ally' : typeCtrl.text.trim(),
+            notes: noteCtrl.text.trim(),
+          ));
+        }
+        _hasChanges = true;
+      });
+    }
+    nameCtrl.dispose();
+    typeCtrl.dispose();
+    noteCtrl.dispose();
   }
 }

@@ -104,6 +104,7 @@ class Character {
   DateTime createdAt;
   DateTime updatedAt;
   int colorAccent; // 0xFF...
+  bool isFavorite;
 
   // 1. Profile
   String name;
@@ -172,7 +173,8 @@ class Character {
     required this.id,
     DateTime? createdAt,
     DateTime? updatedAt,
-    this.colorAccent = 0xFF00E5FF,
+    this.colorAccent = 0xFFFF1A2E,
+    this.isFavorite = false,
     // 1. Profile
     this.name = '',
     this.alias = '',
@@ -242,6 +244,7 @@ class Character {
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'colorAccent': colorAccent,
+        'isFavorite': isFavorite,
         // 1. Profile
         'name': name,
         'alias': alias,
@@ -305,7 +308,8 @@ class Character {
         updatedAt: json['updatedAt'] != null
             ? DateTime.tryParse(json['updatedAt'])
             : null,
-        colorAccent: json['colorAccent'] ?? 0xFF00E5FF,
+        colorAccent: json['colorAccent'] ?? 0xFFFF1A2E,
+        isFavorite: json['isFavorite'] == true,
         // 1. Profile
         name: json['name'] ?? '',
         alias: json['alias'] ?? '',
@@ -372,6 +376,41 @@ class Character {
         colorPalette: List<String>.from(json['colorPalette'] ?? []),
         tags: List<String>.from(json['tags'] ?? []),
       );
+
+  /// Computes sheet completion across all 10 categories (0.0 to 1.0).
+  double get completionPercent {
+    int filled = 0;
+    const int total = 10;
+    if (name.trim().isNotEmpty && (speciesRace.isNotEmpty || occupation.isNotEmpty || age.isNotEmpty)) filled++;
+    if (hair.isNotEmpty || eyes.isNotEmpty || clothingStyle.isNotEmpty || height.isNotEmpty) filled++;
+    if (traits.isNotEmpty || strengths.isNotEmpty || philosophy.isNotEmpty) filled++;
+    if (equipment.isNotEmpty) filled++;
+    if (skills.isNotEmpty) filled++;
+    if (abilities.isNotEmpty) filled++;
+    if (relationships.isNotEmpty) filled++;
+    if (backstory.isNotEmpty || goalsMotivation.isNotEmpty || currentStatus.isNotEmpty) filled++;
+    if (quirks.isNotEmpty || hobbies.isNotEmpty || secrets.isNotEmpty || favoriteFood.isNotEmpty) filled++;
+    if (universeWorld.isNotEmpty || tags.isNotEmpty || inspirations.isNotEmpty || colorPalette.isNotEmpty) filled++;
+    return filled / total;
+  }
+
+  /// Deep search across profile, lore, traits, tags, skills, and abilities.
+  bool matchesQuery(String rawQuery) {
+    final q = rawQuery.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return name.toLowerCase().contains(q) ||
+        alias.toLowerCase().contains(q) ||
+        speciesRace.toLowerCase().contains(q) ||
+        occupation.toLowerCase().contains(q) ||
+        faction.toLowerCase().contains(q) ||
+        universeWorld.toLowerCase().contains(q) ||
+        alignment.toLowerCase().contains(q) ||
+        backstory.toLowerCase().contains(q) ||
+        traits.any((t) => t.toLowerCase().contains(q)) ||
+        tags.any((t) => t.toLowerCase().contains(q)) ||
+        skills.any((s) => s.name.toLowerCase().contains(q)) ||
+        abilities.any((a) => a.name.toLowerCase().contains(q));
+  }
 
   Character copyWith({
     String? id,
