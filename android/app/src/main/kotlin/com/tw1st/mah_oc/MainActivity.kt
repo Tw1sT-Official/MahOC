@@ -18,7 +18,7 @@ class MainActivity : FlutterActivity() {
                     "shareSelfApk" -> {
                         try {
                             val src = File(applicationInfo.sourceDir)
-                            val out = File(cacheDir, "MahOC_v1.1.apk")
+                            val out = File(cacheDir, "MahOC_v1.1.1.apk")
                             src.copyTo(out, overwrite = true)
                             val uri = FileProvider.getUriForFile(
                                 this,

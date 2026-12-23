@@ -1,9 +1,12 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/roster_screen.dart';
 import 'services/character_storage.dart';
 import 'theme/mah_oc_theme.dart';
 import 'widgets/twist_splash_screen.dart';
+
+final AudioPlayer _introPlayer = AudioPlayer();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,9 +38,15 @@ class MahOCApp extends StatelessWidget {
       title: 'Mah OC',
       debugShowCheckedModeBanner: false,
       theme: MahOcTheme.buildTheme(),
-      home: const Tw1sTSplashScreen(
-        logoAssetPath: 'assets/Tw1sT Logo.png',
-        nextScreen: RosterScreen(),
+      home: Tw1sTSplashScreen(
+        logoAssetPath: 'assets/twist-logo-web.png',
+        nextScreen: const RosterScreen(),
+        onStartAudio: () {
+          _introPlayer.play(AssetSource('twist_intro_audio.wav'));
+        },
+        onStopAudio: () {
+          _introPlayer.stop();
+        },
       ),
     );
   }

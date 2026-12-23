@@ -1,7 +1,7 @@
 name: mah_oc
 description: "Mah OC — Original Character Sheet & Lore Studio by Tw1sT"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.1.1+3
 
 environment:
   sdk: ^3.13.7
@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.6
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -21,3 +22,5 @@ flutter:
   assets:
     - assets/app_icon.png
     - assets/Tw1sT Logo.png
+    - assets/twist-logo-web.png
+    - assets/twist_intro_audio.wav
